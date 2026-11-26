@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe AI — Play vs an Intelligent Computer Opponent</title>
+  <meta name="description" content="A polished Tic-Tac-Toe game with an unbeatable Minimax AI, three difficulty levels, local two-player mode and persistent match statistics." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1020'/%3E%3Cpath d='M14 14l12 12M26 14L14 26' stroke='%238B5CF6' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='42' r='11' stroke='%2306B6D4' stroke-width='6' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Decorative background (pure CSS, hidden from assistive tech) -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="glow glow-purple"></div>
+    <div class="glow glow-cyan"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div class="page">
+    <!-- ===================== A. HEADER ===================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="42" height="42">
+            <defs>
+              <linearGradient id="lgLogo" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8B5CF6" /><stop offset="1" stop-color="#06B6D4" />
+              </linearGradient>
+            </defs>
+            <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#121A2D" stroke="url(#lgLogo)" stroke-width="2.5" />
+            <path d="M11 11l10 10M21 11L11 21" stroke="#8B5CF6" stroke-width="3.4" stroke-linecap="round" />
+            <circle cx="30.5" cy="30.5" r="7.5" stroke="#06B6D4" stroke-width="3.4" fill="none" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Tic-Tac-Toe <span class="grad-text">AI</span></h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="ai-chip" id="aiChip" title="AI opponent status">
+          <span class="chip-dot" id="aiChipDot"></span>
+          <span id="aiChipText">AI Ready</span>
+        </div>
+        <button class="icon-btn" id="soundToggle" type="button" aria-label="Toggle sound effects" aria-pressed="true" title="Mute sound effects">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9.5h3.5L13 5v14l-5.5-4.5H4z" />
+            <path d="M16.5 9a4.2 4.2 0 0 1 0 6" />
+            <path d="M18.8 6.6a7.6 7.6 0 0 1 0 10.8" />
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9.5h3.5L13 5v14l-5.5-4.5H4z" />
+            <path d="M16.5 9.8l5 4.4M21.5 9.8l-5 4.4" />
+          </svg>
+        </button>
+        <button class="btn btn-primary" id="newGameBtn" type="button">New Game</button>
+      </div>
+    </header>
+
+    <!-- ===================== MAIN LAYOUT ===================== -->
+    <main class="layout">
+
+      <!-- B. Game information panel -->
+      <aside class="panel panel-left" aria-label="Players and match settings">
+        <section class="panel-section">
+          <h2 class="panel-title">Players</h2>
+
+          <div class="player-card" id="cardHuman">
+            <div class="player-avatar av-x" aria-hidden="true">
+              <svg viewBox="0 0 100 100"><line x1="26" y1="26" x2="74" y2="74" /><line x1="74" y1="26" x2="26" y2="74" /></svg>
+            </div>
+            <div class="player-info">
+              <div class="player-name" id="humanName">You</div>
+              <div class="player-sub" id="humanSub">Human player</div>
+            </div>
+            <div class="player-chip chip-x" id="humanChip">X</div>
+          </div>
+
+          <div class="player-vs" aria-hidden="true">VS</div>
+
+          <div class="player-card" id="cardAI">
+            <div class="player-avatar av-robot" id="aiAvatarRobot" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <rect x="10" y="17" width="28" height="20" rx="7" />
+                <circle cx="19" cy="27" r="2.4" fill="currentColor" stroke="none" />
+                <circle cx="29" cy="27" r="2.4" fill="currentColor" stroke="none" />
+                <path d="M19 32.5h10" />
+                <path d="M24 17v-7" />
+                <circle cx="24" cy="8" r="2.2" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            <div class="player-avatar av-o" id="aiAvatarO" aria-hidden="true" hidden>
+              <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="24" /></svg>
+            </div>
+            <div class="player-info">
+              <div class="player-name" id="aiName">AI Opponent</div>
+              <div class="player-sub" id="aiSub">Minimax engine &middot; Medium</div>
+            </div>
+            <div class="player-chip chip-o" id="aiChipSym">O</div>
+            <div class="player-thinking" id="aiCardDots" hidden aria-hidden="true">
+              <span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="panel-title">Match Settings</h2>
+
+          <div class="control-group">
+            <span class="control-label">Game Mode</span>
+            <div class="seg" id="modeSeg" role="group" aria-label="Game mode">
+              <button class="seg-btn" type="button" data-value="ai">Human vs AI</button>
+              <button class="seg-btn" type="button" data-value="human">Human vs Human</button>
+            </div>
+          </div>
+
+          <div class="control-group" id="symbolGroup">
+            <span class="control-label">Your Symbol</span>
+            <div class="seg" id="symbolSeg" role="group" aria-label="Player symbol">
+              <button class="seg-btn seg-x" type="button" data-value="X">X</button>
+              <button class="seg-btn seg-o" type="button" data-value="O">O</button>
+            </div>
+          </div>
+
+          <div class="control-group" id="difficultyGroup">
+            <span class="control-label">AI Difficulty</span>
+            <div class="seg" id="difficultySeg" role="group" aria-label="AI difficulty">
+              <button class="seg-btn" type="button" data-value="easy">Easy</button>
+              <button class="seg-btn" type="button" data-value="medium">Medium</button>
+              <button class="seg-btn" type="button" data-value="hard">Hard</button>
+            </div>
+          </div>
+
+          <p class="control-hint" id="settingsHint">Changing a setting starts a fresh match.</p>
+        </section>
+      </aside>
+
+      <!-- C. Game board -->
+      <section class="board-area" aria-label="Game board">
+        <div class="status-bar" id="statusBar" aria-live="polite">Your turn — place your mark</div>
+
+        <div class="board-wrap" id="boardWrap">
+          <div class="board" id="board"></div>
+          <svg class="win-line-svg" id="winLineSvg" viewBox="0 0 300 300" aria-hidden="true">
+            <line id="winLine" x1="0" y1="0" x2="0" y2="0" />
+          </svg>
+
+          <!-- D. Result panel -->
+          <div class="result-overlay" id="resultOverlay" hidden>
+            <div class="result-card">
+              <div class="result-kicker" id="resultKicker">Match complete</div>
+              <h2 class="result-title" id="resultTitle">YOU WIN</h2>
+              <p class="result-msg" id="resultMsg">Great moves — the machine bows.</p>
+              <div class="result-actions">
+                <button class="btn btn-primary btn-lg" id="playAgainBtn" type="button">Play Again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="thinking-row" id="thinkingRow" hidden>
+          <span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>
+          <span class="thinking-label">AI is thinking&hellip;</span>
+        </div>
+      </section>
+
+      <!-- E. Statistics panel -->
+      <aside class="panel panel-right" aria-label="Match statistics">
+        <section class="panel-section">
+          <h2 class="panel-title">Match Statistics</h2>
+
+          <div class="stat-grid">
+            <div class="stat-tile">
+              <div class="stat-value" id="statGames">0</div>
+              <div class="stat-label">Games Played</div>
+            </div>
+            <div class="stat-tile t-win">
+              <div class="stat-value" id="statPlayerWins">0</div>
+              <div class="stat-label">You Won</div>
+            </div>
+            <div class="stat-tile t-lose">
+              <div class="stat-value" id="statAiWins">0</div>
+              <div class="stat-label">AI Won</div>
+            </div>
+            <div class="stat-tile t-draw">
+              <div class="stat-value" id="statDraws">0</div>
+              <div class="stat-label">Draws</div>
+            </div>
+          </div>
+
+          <div class="stat-winrate">
+            <div class="winrate-head">
+              <span class="stat-label">Win Rate</span>
+              <span class="winrate-value" id="winratePercent">0%</span>
+            </div>
+            <div class="winrate-bar"><div class="winrate-fill" id="winrateFill" style="width:0%"></div></div>
+          </div>
+
+          <div class="stat-streaks">
+            <div class="streak-tile">
+              <div class="streak-value" id="statCurrentStreak">0</div>
+              <div class="stat-label">Current Streak</div>
+            </div>
+            <div class="streak-tile">
+              <div class="streak-value" id="statBestStreak">0</div>
+              <div class="stat-label">Best Streak</div>
+            </div>
+          </div>
+
+          <p class="panel-note" id="statsNote">Statistics are recorded for Human vs AI matches only.</p>
+          <button class="btn btn-ghost btn-block btn-danger-ghost" id="resetStatsBtn" type="button">Reset Statistics</button>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <p><strong>Tic-Tac-Toe AI</strong> &middot; HTML5 &middot; CSS3 &middot; Vanilla JavaScript &middot; Minimax</p>
+    </footer>
+  </div>
+
+  <!-- Confirmation modal (reset statistics) -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+      <h3 class="modal-title" id="modalTitle">Reset statistics?</h3>
+      <p class="modal-desc" id="modalDesc">This permanently clears all saved match statistics, including win rate and streaks. This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancel" type="button">Cancel</button>
+        <button class="btn btn-danger" id="modalConfirm" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- Load order matters: game engine → AI → statistics → UI controller -->
+  <script src="js/game.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/statistics.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
